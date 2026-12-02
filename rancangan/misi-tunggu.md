@@ -137,7 +137,7 @@ Dijawab Raihan (Boss perlu sahkan): matlamat game (mengisi masa dengan game berf
 
 Masih belum jelas:
 
-1. **Berapa lama murid menunggu?** Raihan kata 36 minit, tetapi jadual dalam dokumen projek memberi kira-kira 30 minit jumlah, dan sekali tunggu paling lama 15 minit. Perlu disahkan angka mana betul.
+1. **Berapa lama murid menunggu?** Raihan kata 36 minit, tetapi jadual dalam dokumen projek memberi kira-kira 30 minit jumlah, dan sekali tunggu paling lama 15 minit. Raihan juga bayangkan versi lain: 2 murid dengan cikgu selama 10 minit, kemudian mereka main Misi Tunggu sementara cikgu bersedia untuk 2 murid seterusnya. Raihan **tak pasti** dari mana gambaran ini datang. Ada dua versi (jadual 4 murid bergilir, dan 2 murid sekali gus); Boss perlu sahkan yang mana betul dan berapa lama murid menunggu.
 2. **Skor rasmi** macam mana dikira? Cadangan di atas hanya cadangan.
 3. **Angka lulus.** Raihan setuju 4 daripada 5 munasabah; Boss sahkan.
 4. **"Waktu bersama"**: Raihan jawab begini, tetapi dokumen projek kata murid main selepas giliran sendiri habis. Boss sahkan yang mana.
