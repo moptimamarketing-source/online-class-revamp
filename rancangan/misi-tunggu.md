@@ -20,6 +20,8 @@ Game "Misi Tunggu" ialah aktiviti ringkas untuk murid yang sedang menunggu. Jeni
 
 ## 3. Aliran
 
+**Bila murid main:** selepas giliran 1-ke-1 sendiri dengan cikgu habis, murid diberi Misi Tunggu sehingga giliran seterusnya tiba (menurut jadual dalam dokumen projek: paling lama 15 minit sekali tunggu). Ini cadangan dalam dokumen projek, bukan keputusan Boss.
+
 1. Pemain buka game.
 2. Pemain masukkan nama panggilan. Jika salah, game tolak dan beritahu sebabnya.
 3. Pemain nampak 3 tahap. Hanya Tahap 1 terbuka pada mulanya.
@@ -135,10 +137,10 @@ Dijawab Raihan (Boss perlu sahkan): matlamat game (mengisi masa dengan game berf
 
 Masih belum jelas:
 
-1. **Berapa lama murid menunggu?** Raihan kata 36 minit, tetapi jadual dalam dokumen projek memberi kira-kira 30 minit jumlah, dan sekali tunggu paling lama 15 minit. Perlu disahkan jumlah atau sekali tunggu.
+1. **Berapa lama murid menunggu?** Raihan kata 36 minit, tetapi jadual dalam dokumen projek memberi kira-kira 30 minit jumlah, dan sekali tunggu paling lama 15 minit. Perlu disahkan angka mana betul.
 2. **Skor rasmi** macam mana dikira? Cadangan di atas hanya cadangan.
 3. **Angka lulus.** Raihan setuju 4 daripada 5 munasabah; Boss sahkan.
-4. **"Waktu bersama"**: maksud tepat bila murid main perlu dijelaskan.
+4. **"Waktu bersama"**: Raihan jawab begini, tetapi dokumen projek kata murid main selepas giliran sendiri habis. Boss sahkan yang mana.
 5. Bunyi atau gambar untuk umur 4 tahun: jenis apa dan berapa banyak.
 
 Catatan: cadangan dalam dokumen projek bukan keputusan.
