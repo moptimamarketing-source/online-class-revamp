@@ -4,7 +4,7 @@ Satu fail HTML (`index.html`), tiada pemasangan. Buka terus dalam pelayar (table
 
 10 mini-game dalam Bahasa Melayu, dikumpul dalam halaman utama berjenama Minda Optima (logo, tab tahap, kad dua lajur pada mobile dan tiga lajur pada desktop):
 
-- **Tahap 1 (belum boleh membaca)**: Bunyi Huruf, Cari Huruf Pertama, Tepuk Suku Kata, Padan Gambar.
+- **Tahap 1 (belum boleh membaca)**: Bunyi Huruf, Cari Huruf Pertama, Tepuk Suku Kata, Kad Padan Huruf (memory flip pasangan huruf besar dan kecil).
 - **Tahap 2 (baru boleh membaca)**: Gabung Suku Kata, Suku Kata Hilang, Bunyikan Perkataan.
 - **Tahap 3 (mahir membaca)**: Susun Ayat, Cerita Pendek, Cari Perkataan Salah.
 

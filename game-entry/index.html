@@ -128,6 +128,16 @@ button:focus-visible { outline: 4px solid var(--yellow); outline-offset: 3px; }
 .gcard p { margin: 0 4px 6px; color: #7F8EA8; font-weight: 800; font-size: 14px; }
 .go { margin-top: auto; background: linear-gradient(90deg, #3DCB9A, #55D6B2); color: var(--white); border-radius: 999px; min-height: 52px; font-family: var(--display); font-weight: 600; font-size: 19px; box-shadow: 0 5px 0 #2AA77C; }
 .go:active { transform: translateY(3px); box-shadow: 0 2px 0 #2AA77C; }
+
+.board { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 560px; }
+.fc { width: clamp(84px, 24vw, 128px); aspect-ratio: 3 / 4; background: none; perspective: 600px; padding: 0; }
+.fc .in { position: relative; display: block; width: 100%; height: 100%; transition: transform .45s; transform-style: preserve-3d; }
+.fc.open .in { transform: rotateY(180deg); }
+.fc .face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 22px; backface-visibility: hidden; -webkit-backface-visibility: hidden; font-family: var(--display); font-weight: 700; }
+.fc .front { background: var(--blue); color: var(--yellow); font-size: 44px; box-shadow: 0 6px 0 var(--blue-deep); }
+.fc .back { background: var(--white); color: var(--blue); font-size: clamp(48px, 12vw, 72px); transform: rotateY(180deg); box-shadow: 0 6px 0 #BFD2F2; }
+.fc.ok .back { background: var(--ok); color: var(--white); box-shadow: 0 6px 0 #1E7742; }
+.fc.shake { animation: shake .4s; }
 </style>
 
 </head>
@@ -228,10 +238,28 @@ const GAMES = {
           else { n = 0; dots.textContent = ''; c.miss(e.currentTarget); }
         };
       } }) },
-  padan: { name: 'Padan Gambar', em: '🖼️', sub: 'Pilih perkataan yang betul', pick: () => draw('D', D),
-    say: q => 'Yang mana ' + q.w, build: q => ({
-      html: pic(q.e) + `<p class="prompt">Yang mana perkataannya?</p>` + btns(shuffle([q.w, ...shuffle(D.filter(d => d.w !== q.w)).slice(0, 2).map(d => d.w)])),
-      wire: c => wireChoice(c, q.w, v => v) }) },
+  padan: { name: 'Kad Padan Huruf', em: '🃏', sub: 'Cari pasangan huruf besar dan kecil',
+    pick: () => { const l = shuffle(LET); return [l.slice(0, 2), l.slice(2, 5), l.slice(5, 8)]; },
+    say: q => 'Cari pasangan huruf', build: q => {
+      const cards = shuffle(q.flatMap(l => [l.toUpperCase(), l]));
+      return { html: `<p class="prompt">Pusing kad dan cari pasangan huruf besar dan kecil</p>
+        <div class="board">${cards.map((v, i) => `<button class="fc" data-v="${v.toLowerCase()}" aria-label="Kad"><span class="in"><span class="face front">⭐</span><span class="face back">${v}</span></span></button>`).join('')}</div>`,
+        wire: c => {
+          let open = [], lock = false, matched = 0;
+          document.querySelectorAll('.fc').forEach(card => card.onclick = async () => {
+            if (lock || card.classList.contains('open')) return;
+            card.classList.add('open'); say(card.dataset.v); open.push(card);
+            if (open.length < 2) return;
+            const [x, y] = open; open = [];
+            if (x.dataset.v === y.dataset.v) {
+              x.classList.add('ok'); y.classList.add('ok'); matched++;
+              if (matched === q.length) c.done();
+            } else {
+              lock = true; c.miss(y); await wait(1000);
+              x.classList.remove('open'); y.classList.remove('open'); lock = false;
+            }
+          });
+        } }; } },
   gabung: { name: 'Gabung Suku Kata', em: '🔗', sub: 'Susun suku kata', pick: () => draw('D', D),
     say: q => q.w, build: q => {
       const pool = SYLS.filter(s => !q.s.includes(s));
