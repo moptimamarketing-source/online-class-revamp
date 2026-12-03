@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Game Kata Minda Optima</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Layout: satu skrin penuh, bar atas (rumah, tajuk, 3 bintang), pentas gambar + soalan, butang pilihan besar di bawah */
+:root {
+  --blue: #2463D4;
+  --blue-deep: #1A47A0;
+  --sky: #EAF2FF;
+  --white: #FFFFFF;
+  --yellow: #FFD23F;
+  --star-off: #CBD5E6;
+  --ok: #2E9E5B;
+  --ink: #17305E;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Nunito", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--sky); color: var(--ink); font-family: var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px;
+  user-select: none; -webkit-user-select: none;
+}
+#app { height: 100%; display: flex; flex-direction: column; max-width: 1100px; margin: 0 auto; min-height: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+button:focus-visible { outline: 4px solid var(--yellow); outline-offset: 3px; }
+
+.top { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+.top h1 { font-family: var(--display); font-size: clamp(20px, 3.2vw, 30px); margin: 0; flex: 1; color: var(--blue-deep); text-wrap: balance; }
+.icon-btn { width: 56px; height: 56px; border-radius: 50%; background: var(--white); font-size: 28px; box-shadow: 0 4px 0 #BFD2F2; flex: none; }
+.icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #BFD2F2; }
+.bar { display: flex; gap: 4px; font-size: clamp(28px, 5vw, 40px); }
+.bar span { filter: grayscale(1) opacity(.35); transition: transform .3s; }
+.bar span.on { filter: none; transform: scale(1.15); }
+
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+
+/* Skrin utama */
+.mascot { font-size: clamp(80px, 18vw, 140px); line-height: 1; animation: bob 3s ease-in-out infinite; }
+.home-title { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 7vw, 60px); margin: 0; color: var(--blue); }
+.total { display: inline-flex; align-items: center; gap: 8px; background: var(--white); border-radius: 999px; padding: 6px 20px; font-family: var(--display); font-size: 28px; font-weight: 600; box-shadow: 0 4px 0 #BFD2F2; }
+.menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; width: 100%; }
+.big { background: var(--blue); color: var(--white); border-radius: 999px; padding: 18px 30px; min-height: 88px; font-family: var(--display); font-weight: 600; font-size: clamp(22px, 3.6vw, 32px); box-shadow: 0 6px 0 var(--blue-deep); display: flex; align-items: center; gap: 14px; }
+.big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--blue-deep); }
+.big small { display: block; font-family: var(--body); font-weight: 800; font-size: 16px; opacity: .9; }
+.big .em { font-size: 40px; }
+.big.alt { background: var(--white); color: var(--blue); box-shadow: 0 6px 0 #BFD2F2; }
+
+/* Soalan */
+.pic { font-size: clamp(100px, 24vh, 190px); line-height: 1; background: var(--white); border-radius: 36px; padding: 10px 34px; box-shadow: 0 8px 0 #BFD2F2; position: relative; }
+.say { position: absolute; right: -14px; bottom: -14px; width: 56px; height: 56px; font-size: 26px; border-radius: 50%; background: var(--yellow); box-shadow: 0 4px 0 #D9A800; }
+.prompt { font-family: var(--display); font-size: clamp(20px, 3.4vw, 28px); font-weight: 600; margin: 0; }
+.slots { display: flex; gap: 12px; justify-content: center; align-items: center; min-height: 92px; flex-wrap: wrap; }
+.slot { min-width: 92px; height: 88px; padding: 0 18px; border-radius: 26px; border: 4px dashed var(--blue); background: var(--white); font-family: var(--display); font-weight: 700; font-size: clamp(34px, 7vw, 52px); display: grid; place-items: center; color: var(--blue); }
+.slot.fixed { border: 4px solid var(--white); background: var(--white); }
+.slot.fill { border-style: solid; background: var(--blue); color: var(--white); }
+.plus { font-family: var(--display); font-size: 36px; color: var(--blue); }
+.choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; width: 100%; }
+.choice { min-width: 130px; min-height: 96px; padding: 10px 28px; border-radius: 999px; background: var(--white); color: var(--blue); font-family: var(--display); font-weight: 700; font-size: clamp(32px, 6.4vw, 48px); box-shadow: 0 6px 0 #BFD2F2; }
+.choice:active { transform: translateY(4px); box-shadow: 0 2px 0 #BFD2F2; }
+.choice.good { background: var(--ok); color: var(--white); box-shadow: 0 6px 0 #1E7742; }
+.choice.used { opacity: .25; pointer-events: none; }
+.choice.shake, .slot.shake { animation: shake .4s; }
+.banner { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; background: var(--yellow); color: var(--blue-deep); font-family: var(--display); font-weight: 700; font-size: clamp(34px, 8vw, 64px); border-radius: 999px; padding: 14px 40px; box-shadow: 0 8px 0 #D9A800; transition: transform .25s, opacity .25s; z-index: 5; }
+.banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.banner.hint { background: var(--white); color: var(--blue); box-shadow: 0 8px 0 #BFD2F2; }
+
+/* Tahniah */
+.stars-big { display: flex; gap: 10px; font-size: clamp(64px, 16vw, 110px); }
+.stars-big span { opacity: 0; transform: scale(.2) rotate(-40deg); animation: pop .5s forwards; }
+.stars-big span.off { filter: grayscale(1) opacity(.3); }
+
+@keyframes bob { 50% { transform: translateY(-10px); } }
+@keyframes shake { 20%,60% { transform: translateX(-9px); } 40%,80% { transform: translateX(9px); } }
+@keyframes pop { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }
+@media (max-height: 560px) { .pic { font-size: 84px; padding: 6px 24px; } .screen { gap: 10px; } .choice { min-height: 72px; } }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div id="banner" class="banner" role="status" aria-live="polite"></div>
+
+<script>
+const DATA = [
+  ['bola','bo','la','⚽'],['buku','bu','ku','📖'],['kuda','ku','da','🐴'],['topi','to','pi','🧢'],
+  ['roti','ro','ti','🍞'],['bulan','bu','lan','🌙'],['kaki','ka','ki','🦶'],['rumah','ru','mah','🏠'],
+  ['pisang','pi','sang','🍌'],['lampu','lam','pu','💡'],['kapal','ka','pal','🚢'],['ikan','i','kan','🐟'],
+  ['ayam','a','yam','🐔'],['kucing','ku','cing','🐱'],['gajah','ga','jah','🐘'],['nasi','na','si','🍚']
+].map(([w,a,b,e]) => ({ w, s: [a,b], e }));
+const WORDSET = new Set(DATA.map(d => d.w));
+const GAMES = [
+  { id: 'padan',  name: 'Padan Gambar',  em: '🖼️', sub: 'Pilih perkataan yang betul' },
+  { id: 'hilang', name: 'Suku Kata Hilang', em: '🧩', sub: 'Cari suku kata yang hilang' },
+  { id: 'gabung', name: 'Gabung Suku Kata', em: '🔗', sub: 'Susun suku kata' }
+];
+const app = document.getElementById('app');
+const banner = document.getElementById('banner');
+let totalStars = 0;
+let muted = false;
+let run = null; // { game, qs, i, firstTries, lit }
+
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function say(text) {
+  if (muted || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ms-MY'; u.rate = 0.8; u.pitch = 1.15;
+    const v = speechSynthesis.getVoices().find(v => /^(ms|id)/i.test(v.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+async function flash(text, hint) {
+  banner.textContent = text; banner.className = 'banner show' + (hint ? ' hint' : '');
+  await wait(hint ? 900 : 1300);
+  banner.className = 'banner';
+}
+
+function topBar(title, showBar) {
+  return `<div class="top">
+    <button class="icon-btn" id="home" aria-label="Kembali ke menu">🏠</button>
+    <h1>${title}</h1>
+    ${showBar ? `<div class="bar" aria-label="Bintang">${[0,1,2].map(i => `<span class="${run.lit > i ? 'on' : ''}">⭐</span>`).join('')}</div>` : ''}
+    <button class="icon-btn" id="mute" aria-label="Suara">${muted ? '🔇' : '🔊'}</button>
+  </div>`;
+}
+function wireTop() {
+  document.getElementById('home').onclick = showHome;
+  document.getElementById('mute').onclick = e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; if (muted) try { speechSynthesis.cancel(); } catch (x) {} };
+}
+
+function showHome() {
+  run = null;
+  app.innerHTML = `${topBar('Game Kata', false)}
+  <div class="screen">
+    <div class="mascot" aria-hidden="true">🦉</div>
+    <h2 class="home-title">Jom main!</h2>
+    <div class="total" aria-label="Jumlah bintang">⭐ ${totalStars}</div>
+    <div class="menu">${GAMES.map(g => `<button class="big" data-g="${g.id}"><span class="em">${g.em}</span><span>${g.name}<small>${g.sub}</small></span></button>`).join('')}</div>
+  </div>`;
+  wireTop();
+  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => start(b.dataset.g));
+}
+
+function start(id) {
+  const picks = shuffle(DATA).slice(0, 3);
+  run = { game: GAMES.find(g => g.id === id), qs: picks, i: 0, firstTries: [], lit: 0 };
+  question();
+}
+
+function others(word, n) { return shuffle(DATA.filter(d => d.w !== word.w)).slice(0, n); }
+
+function question() {
+  const q = run.qs[run.i], g = run.game.id;
+  let wrong = false;
+  const done = async (el) => {
+    run.firstTries.push(!wrong); run.lit++;
+    app.querySelectorAll('.bar span').forEach((s, k) => s.classList.toggle('on', k < run.lit));
+    say(q.w);
+    await flash('Tahniah! ' + q.w);
+    run.i++;
+    run.i < run.qs.length ? question() : finish();
+  };
+  const miss = el => { wrong = true; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); say('Cuba lagi'); flash('Cuba lagi 🙂', true); };
+  const pic = `<div class="pic" aria-label="Gambar ${q.w}">${q.e}<button class="say" id="say" aria-label="Dengar">🔊</button></div>`;
+  let body = '', ans = '';
+
+  if (g === 'padan') {
+    const opts = shuffle([q, ...others(q, 2)]);
+    body = `${pic}<p class="prompt">Yang mana perkataannya?</p>
+      <div class="choices">${opts.map(o => `<button class="choice" data-w="${o.w}">${o.w}</button>`).join('')}</div>`;
+  } else if (g === 'hilang') {
+    const p = rnd(2); ans = q.s[p];
+    const pool = [...new Set(DATA.flatMap(d => d.s))].filter(s => {
+      if (s === ans) return false;
+      const t = q.s.slice(); t[p] = s; return !WORDSET.has(t.join(''));
+    });
+    const opts = shuffle([ans, ...shuffle(pool).slice(0, 2)]);
+    const shown = q.s.map((s, k) => k === p ? `<div class="slot" id="gap">?</div>` : `<div class="slot fixed">${s}</div>`).join('');
+    body = `${pic}<div class="slots">${shown}</div><p class="prompt">Pilih suku kata yang hilang</p>
+      <div class="choices">${opts.map(o => `<button class="choice" data-s="${o}">${o}</button>`).join('')}</div>`;
+  } else {
+    const pool = [...new Set(DATA.flatMap(d => d.s))].filter(s => !q.s.includes(s));
+    const opts = shuffle([...q.s, ...shuffle(pool).slice(0, 2)]);
+    body = `${pic}<div class="slots"><div class="slot" id="s0"></div><span class="plus">+</span><div class="slot" id="s1"></div></div>
+      <p class="prompt">Susun suku kata mengikut urutan</p>
+      <div class="choices">${opts.map(o => `<button class="choice" data-s="${o}">${o}</button>`).join('')}</div>`;
+  }
+
+  app.innerHTML = `${topBar(run.game.name, true)}<div class="screen">${body}</div>`;
+  wireTop();
+  document.getElementById('say').onclick = () => say(q.w);
+
+  if (g === 'padan') {
+    app.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+      say(b.dataset.w);
+      if (b.dataset.w === q.w) { b.classList.add('good'); done(b); } else miss(b);
+    });
+  } else if (g === 'hilang') {
+    app.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+      say(b.dataset.s);
+      if (b.dataset.s === ans) {
+        const gap = document.getElementById('gap'); gap.textContent = ans; gap.classList.add('fill');
+        b.classList.add('good'); done(b);
+      } else miss(b);
+    });
+  } else {
+    let n = 0;
+    app.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+      say(b.dataset.s);
+      if (b.dataset.s === q.s[n]) {
+        const slot = document.getElementById('s' + n);
+        slot.textContent = b.dataset.s; slot.classList.add('fill'); b.classList.add('used'); n++;
+        if (n === 2) done(b);
+      } else miss(b);
+    });
+  }
+  setTimeout(() => say(g === 'padan' ? 'Yang mana ' + q.w : q.w), 250);
+}
+
+function finish() {
+  const firsts = run.firstTries.filter(Boolean).length;
+  const stars = firsts === 3 ? 3 : firsts >= 1 ? 2 : 1;
+  totalStars += stars;
+  app.innerHTML = `${topBar('Tahniah!', false)}
+  <div class="screen">
+    <div class="mascot" aria-hidden="true">🦉</div>
+    <h2 class="home-title">Hebat!</h2>
+    <div class="stars-big" aria-label="${stars} bintang">${[0,1,2].map(i => `<span class="${i < stars ? '' : 'off'}" style="animation-delay:${i * .25}s">⭐</span>`).join('')}</div>
+    <div class="total">Semua bintang: ⭐ ${totalStars}</div>
+    <div class="menu">
+      <button class="big" id="again">🔁 Main lagi</button>
+      <button class="big alt" id="menu">🏠 Menu</button>
+    </div>
+  </div>`;
+  wireTop();
+  say('Hebat! Tahniah!');
+  const id = run.game.id;
+  document.getElementById('again').onclick = () => start(id);
+  document.getElementById('menu').onclick = showHome;
+}
+
+showHome();
+</script>
+</body>
+</html>
