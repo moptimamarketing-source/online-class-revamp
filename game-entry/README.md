@@ -10,6 +10,6 @@ Tiga mini-game untuk murid 4 hingga 6 tahun, dalam Bahasa Melayu:
 
 Setiap pusingan 3 soalan. Bintang diberi ikut berapa soalan dijawab betul pada cubaan pertama. Suara menggunakan `speechSynthesis` pelayar (ms-MY, jika ada). Fon Fredoka dan Nunito dimuat dari Google Fonts (ada fon sandaran jika luar talian).
 
-Ini prototaip: 16 perkataan contoh, jumlah bintang tidak disimpan.
+Tahap semasa: prototaip. 16 perkataan contoh, jumlah bintang tidak disimpan, sebutan bergantung pada suara peranti. Tiada data murid atau ibu bapa, tiada kunci atau token.
 
-`screenshots/` ialah tangkapan skrin untuk PR.
+`screenshots/` ialah tangkapan skrin (390px dan desktop) untuk PR.
