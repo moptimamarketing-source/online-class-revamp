@@ -1,0 +1,329 @@
+<title>Game Kata Minda Optima</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Layout: satu skrin penuh, bar atas (rumah, tajuk, 3 bintang), pentas gambar + soalan, butang pilihan besar di bawah */
+:root {
+  --blue: #2463D4;
+  --blue-deep: #1A47A0;
+  --sky: #EAF2FF;
+  --white: #FFFFFF;
+  --yellow: #FFD23F;
+  --star-off: #CBD5E6;
+  --ok: #2E9E5B;
+  --ink: #17305E;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Nunito", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--sky); color: var(--ink); font-family: var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px;
+  user-select: none; -webkit-user-select: none;
+}
+#app { height: 100%; display: flex; flex-direction: column; max-width: 1100px; margin: 0 auto; min-height: 0; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+button:focus-visible { outline: 4px solid var(--yellow); outline-offset: 3px; }
+
+.top { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+.top h1 { font-family: var(--display); font-size: clamp(20px, 3.2vw, 30px); margin: 0; flex: 1; color: var(--blue-deep); text-wrap: balance; }
+.icon-btn { width: 56px; height: 56px; border-radius: 50%; background: var(--white); font-size: 28px; box-shadow: 0 4px 0 #BFD2F2; flex: none; }
+.icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #BFD2F2; }
+.bar { display: flex; gap: 4px; font-size: clamp(28px, 5vw, 40px); }
+.bar span { filter: grayscale(1) opacity(.35); transition: transform .3s; }
+.bar span.on { filter: none; transform: scale(1.15); }
+
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+
+/* Skrin utama */
+.mascot { font-size: clamp(80px, 18vw, 140px); line-height: 1; animation: bob 3s ease-in-out infinite; }
+.home-title { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 7vw, 60px); margin: 0; color: var(--blue); }
+.total { display: inline-flex; align-items: center; gap: 8px; background: var(--white); border-radius: 999px; padding: 6px 20px; font-family: var(--display); font-size: 28px; font-weight: 600; box-shadow: 0 4px 0 #BFD2F2; }
+.menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; width: 100%; }
+.big { background: var(--blue); color: var(--white); border-radius: 999px; padding: 18px 30px; min-height: 88px; font-family: var(--display); font-weight: 600; font-size: clamp(22px, 3.6vw, 32px); box-shadow: 0 6px 0 var(--blue-deep); display: flex; align-items: center; gap: 14px; }
+.big:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--blue-deep); }
+.big small { display: block; font-family: var(--body); font-weight: 800; font-size: 16px; opacity: .9; }
+.big .em { font-size: 40px; }
+.big.alt { background: var(--white); color: var(--blue); box-shadow: 0 6px 0 #BFD2F2; }
+
+/* Soalan */
+.pic { font-size: clamp(100px, 24vh, 190px); line-height: 1; background: var(--white); border-radius: 36px; padding: 10px 34px; box-shadow: 0 8px 0 #BFD2F2; position: relative; }
+.say { position: absolute; right: -14px; bottom: -14px; width: 56px; height: 56px; font-size: 26px; border-radius: 50%; background: var(--yellow); box-shadow: 0 4px 0 #D9A800; }
+.prompt { font-family: var(--display); font-size: clamp(20px, 3.4vw, 28px); font-weight: 600; margin: 0; }
+.slots { display: flex; gap: 12px; justify-content: center; align-items: center; min-height: 92px; flex-wrap: wrap; }
+.slot { min-width: 92px; height: 88px; padding: 0 18px; border-radius: 26px; border: 4px dashed var(--blue); background: var(--white); font-family: var(--display); font-weight: 700; font-size: clamp(34px, 7vw, 52px); display: grid; place-items: center; color: var(--blue); }
+.slot.fixed { border: 4px solid var(--white); background: var(--white); }
+.slot.fill { border-style: solid; background: var(--blue); color: var(--white); }
+.plus { font-family: var(--display); font-size: 36px; color: var(--blue); }
+.choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; width: 100%; }
+.choice { min-width: 130px; min-height: 96px; padding: 10px 28px; border-radius: 999px; background: var(--white); color: var(--blue); font-family: var(--display); font-weight: 700; font-size: clamp(32px, 6.4vw, 48px); box-shadow: 0 6px 0 #BFD2F2; }
+.choice:active { transform: translateY(4px); box-shadow: 0 2px 0 #BFD2F2; }
+.choice.good { background: var(--ok); color: var(--white); box-shadow: 0 6px 0 #1E7742; }
+.choice.used { opacity: .25; pointer-events: none; }
+.choice.shake, .slot.shake { animation: shake .4s; }
+.banner { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; background: var(--yellow); color: var(--blue-deep); font-family: var(--display); font-weight: 700; font-size: clamp(34px, 8vw, 64px); border-radius: 999px; padding: 14px 40px; box-shadow: 0 8px 0 #D9A800; transition: transform .25s, opacity .25s; z-index: 5; }
+.banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.banner.hint { background: var(--white); color: var(--blue); box-shadow: 0 8px 0 #BFD2F2; }
+
+/* Tahniah */
+.stars-big { display: flex; gap: 10px; font-size: clamp(64px, 16vw, 110px); }
+.stars-big span { opacity: 0; transform: scale(.2) rotate(-40deg); animation: pop .5s forwards; }
+.stars-big span.off { filter: grayscale(1) opacity(.3); }
+
+@keyframes bob { 50% { transform: translateY(-10px); } }
+@keyframes shake { 20%,60% { transform: translateX(-9px); } 40%,80% { transform: translateX(9px); } }
+@keyframes pop { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; transition-duration: .01s !important; } }
+@media (max-height: 560px) { .pic { font-size: 84px; padding: 6px 24px; } .screen { gap: 10px; } .choice { min-height: 72px; } }
+.home { justify-content: flex-start; overflow-y: auto; width: 100%; padding: 6px 0 24px; gap: 14px; }
+.home .mascot { font-size: 64px; animation: none; }
+.home-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.lvl { width: 100%; text-align: left; }
+.lvl h2 { font-family: var(--display); font-size: clamp(20px, 3vw, 26px); margin: 8px 4px 10px; color: var(--blue-deep); }
+.lvl h2 small { font-family: var(--body); font-weight: 800; font-size: 16px; color: var(--blue); margin-left: 8px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--blue); color: var(--white); border-radius: 28px; padding: 14px 18px; min-height: 88px; display: flex; align-items: center; gap: 14px; text-align: left; font-family: var(--display); font-weight: 600; font-size: 22px; box-shadow: 0 6px 0 var(--blue-deep); min-width: 0; }
+.card:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--blue-deep); }
+.card .em { font-size: 40px; flex: none; }
+.card small { display: block; font-family: var(--body); font-weight: 800; font-size: 15px; opacity: .92; }
+.choice.emo { font-size: clamp(56px, 12vw, 84px); padding: 6px 26px; min-width: 120px; }
+.tap { background: var(--yellow); color: var(--blue-deep); box-shadow: 0 6px 0 #D9A800; }
+.tap:active { box-shadow: 0 2px 0 #D9A800; }
+.dots { font-size: 44px; min-height: 60px; letter-spacing: 4px; }
+.wordsyl { display: flex; gap: 10px; justify-content: center; font-family: var(--display); font-weight: 700; font-size: clamp(40px, 9vw, 64px); color: var(--blue); }
+.wordsyl span { padding: 0 14px; border-radius: 20px; background: var(--white); transition: background .15s, color .15s; }
+.wordsyl span.hl { background: var(--yellow); color: var(--blue-deep); }
+.paper { background: var(--white); border-radius: 28px; padding: 18px 26px; font-family: var(--display); font-weight: 600; font-size: clamp(24px, 5vw, 36px); line-height: 1.5; max-width: 640px; box-shadow: 0 8px 0 #BFD2F2; text-wrap: balance; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.slot.sm { min-width: 70px; height: 64px; font-size: clamp(22px, 4.6vw, 32px); padding: 0 12px; border-radius: 20px; }
+.choice.sm { min-width: 100px; min-height: 76px; font-size: clamp(24px, 5vw, 34px); padding: 8px 20px; }
+</style>
+
+<div id="app"></div>
+<div id="banner" class="banner" role="status" aria-live="polite"></div>
+
+<script>
+const D = [
+  ['bola','bo','la','⚽'],['buku','bu','ku','📖'],['kuda','ku','da','🐴'],['topi','to','pi','🧢'],
+  ['roti','ro','ti','🍞'],['bulan','bu','lan','🌙'],['kaki','ka','ki','🦶'],['rumah','ru','mah','🏠'],
+  ['pisang','pi','sang','🍌'],['lampu','lam','pu','💡'],['kapal','ka','pal','🚢'],['ikan','i','kan','🐟'],
+  ['ayam','a','yam','🐔'],['kucing','ku','cing','🐱'],['gajah','ga','jah','🐘'],['nasi','na','si','🍚']
+].map(([w,a,b,e]) => ({ w, s: [a,b], e }));
+const D3 = [['kereta','ke','re','ta','🚗'],['basikal','ba','si','kal','🚲'],['kelapa','ke','la','pa','🥥']]
+  .map(([w,a,b,c,e]) => ({ w, s: [a,b,c], e }));
+const DATA = D.concat(D3);
+const WORDSET = new Set(DATA.map(d => d.w));
+const SYLS = [...new Set(D.flatMap(d => d.s))];
+const LET = 'abdegiklmnoprstu'.split('');
+const SENT = [['Ali','makan','roti'],['Ibu','masak','nasi'],['Adik','baca','buku'],['Ayah','pandu','kereta'],['Kucing','minum','susu'],['Ikan','berenang','laju']];
+const STORIES = [
+  { t: 'Ali ada bola. Bola Ali warna merah.', q: 'Siapa ada bola?', a: 'Ali', o: ['Ibu','Adik'] },
+  { t: 'Ibu pergi ke pasar. Ibu beli ikan dan sayur.', q: 'Ibu beli apa?', a: 'ikan', o: ['kasut','baju'] },
+  { t: 'Kucing tidur di atas kerusi. Kucing itu comel.', q: 'Kucing tidur di mana?', a: 'kerusi', o: ['meja','katil'] },
+  { t: 'Adik minum susu setiap pagi. Adik suka susu.', q: 'Bila adik minum susu?', a: 'pagi', o: ['malam','petang'] }
+];
+const ODD = [
+  { w: ['Matahari','terbit','pada','waktu','malam'], bad: 'malam' },
+  { w: ['Kita','makan','dengan','telinga'], bad: 'telinga' },
+  { w: ['Kita','pakai','kasut','di','tangan'], bad: 'tangan' },
+  { w: ['Ikan','hidup','dalam','kereta'], bad: 'kereta' }
+];
+
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const pick3 = a => shuffle(a).slice(0, 3);
+const cap = s => s;
+
+const pic = (e) => `<div class="pic" aria-label="Gambar">${e}<button class="say" id="say" aria-label="Dengar">🔊</button></div>`;
+const btns = (opts, cls = '') => `<div class="choices">${opts.map(o => `<button class="choice ${cls}" data-v="${o}">${o}</button>`).join('')}</div>`;
+// pilih satu jawapan betul daripada pilihan
+function wireChoice(c, ans, onSay) {
+  document.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+    if (onSay) say(onSay(b.dataset.v));
+    if (b.dataset.v === ans) { b.classList.add('good'); c.done(); } else c.miss(b);
+  });
+}
+// susun item mengikut urutan ke dalam slot
+function wireSeq(c, seq, sayTile) {
+  let n = 0;
+  document.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+    if (sayTile) say(b.dataset.v);
+    if (b.dataset.v === seq[n]) {
+      const s = document.getElementById('s' + n);
+      s.textContent = b.dataset.v; s.classList.add('fill'); b.classList.add('used'); n++;
+      if (n === seq.length) c.done();
+    } else c.miss(b);
+  });
+}
+const slotsHtml = (n, sm) => `<div class="slots">${Array.from({ length: n }, (_, i) => `<div class="slot ${sm ? 'sm' : ''}" id="s${i}"></div>`).join(sm ? '' : '<span class="plus">+</span>')}</div>`;
+const otherEmojis = (q, n) => shuffle(DATA.filter(d => d.w !== q.w)).slice(0, n).map(d => d.e);
+
+const GAMES = {
+  huruf: { name: 'Bunyi Huruf', em: '🔤', sub: 'Dengar, pilih huruf', pick: () => pick3(LET),
+    say: q => q, build: q => ({
+      html: `<div class="pic" aria-label="Bunyi huruf">🔉<button class="say" id="say" aria-label="Dengar">🔊</button></div><p class="prompt">Dengar bunyi, pilih hurufnya</p>` + btns(shuffle([q, ...shuffle(LET.filter(l => l !== q)).slice(0, 2)])),
+      wire: c => wireChoice(c, q) }) },
+  pertama: { name: 'Cari Huruf Pertama', em: '🔎', sub: 'Huruf permulaan', pick: () => pick3(DATA),
+    say: q => q.w, build: q => { const a = q.w[0]; return {
+      html: pic(q.e) + `<p class="prompt">Huruf pertama untuk gambar ini?</p>` + btns(shuffle([a, ...shuffle(LET.filter(l => l !== a)).slice(0, 2)])),
+      wire: c => wireChoice(c, a) }; } },
+  tepuk: { name: 'Tepuk Suku Kata', em: '👏', sub: 'Tepuk setiap suku kata', pick: () => pick3(DATA),
+    say: q => q.w, build: q => ({
+      html: pic(q.e) + `<p class="prompt">Tepuk bagi setiap suku kata, kemudian tekan Siap</p><div class="dots" id="dots" aria-live="polite"></div>
+        <div class="choices"><button class="choice tap" id="tap">👏 Tepuk</button><button class="choice" id="ok">Siap ✔</button></div>`,
+      wire: c => {
+        let n = 0; const dots = document.getElementById('dots');
+        document.getElementById('tap').onclick = () => { n++; dots.textContent = '👏'.repeat(n); };
+        document.getElementById('ok').onclick = e => {
+          if (n === q.s.length) { dots.textContent = q.s.join(' - '); say(q.s.join(' ')); c.done(); }
+          else { n = 0; dots.textContent = ''; c.miss(e.currentTarget); }
+        };
+      } }) },
+  padan: { name: 'Padan Gambar', em: '🖼️', sub: 'Pilih perkataan yang betul', pick: () => pick3(D),
+    say: q => 'Yang mana ' + q.w, build: q => ({
+      html: pic(q.e) + `<p class="prompt">Yang mana perkataannya?</p>` + btns(shuffle([q.w, ...shuffle(D.filter(d => d.w !== q.w)).slice(0, 2).map(d => d.w)])),
+      wire: c => wireChoice(c, q.w, v => v) }) },
+  gabung: { name: 'Gabung Suku Kata', em: '🔗', sub: 'Susun suku kata', pick: () => pick3(D),
+    say: q => q.w, build: q => {
+      const pool = SYLS.filter(s => !q.s.includes(s));
+      return { html: pic(q.e) + slotsHtml(2) + `<p class="prompt">Susun suku kata mengikut urutan</p>` + btns(shuffle([...q.s, ...shuffle(pool).slice(0, 2)])),
+        wire: c => wireSeq(c, q.s, true) }; } },
+  hilang: { name: 'Suku Kata Hilang', em: '🧩', sub: 'Cari yang hilang', pick: () => pick3(D),
+    say: q => q.w, build: q => {
+      const p = rnd(2), ans = q.s[p];
+      const pool = SYLS.filter(s => { if (s === ans) return false; const t = q.s.slice(); t[p] = s; return !WORDSET.has(t.join('')); });
+      const shown = q.s.map((s, k) => k === p ? `<div class="slot" id="gap">?</div>` : `<div class="slot fixed">${s}</div>`).join('');
+      return { html: pic(q.e) + `<div class="slots">${shown}</div><p class="prompt">Pilih suku kata yang hilang</p>` + btns(shuffle([ans, ...shuffle(pool).slice(0, 2)])),
+        wire: c => document.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+          say(b.dataset.v);
+          if (b.dataset.v === ans) { const g = document.getElementById('gap'); g.textContent = ans; g.classList.add('fill'); b.classList.add('good'); c.done(); } else c.miss(b);
+        }) }; } },
+  bunyikan: { name: 'Bunyikan Perkataan', em: '🗣️', sub: 'Dengar, pilih gambar', pick: () => pick3(DATA),
+    say: q => q.w, build: q => ({
+      html: `<div class="wordsyl" id="ws" aria-label="${q.w}">${q.s.map(s => `<span>${s}</span>`).join('')}</div>
+        <button class="choice tap" id="play">▶ Dengar</button><p class="prompt">Yang mana gambarnya?</p>` + btns(shuffle([q.e, ...otherEmojis(q, 2)]), 'emo'),
+      wire: c => {
+        let busy = false;
+        document.getElementById('play').onclick = async () => {
+          if (busy) return; busy = true;
+          const sp = document.querySelectorAll('#ws span');
+          for (let i = 0; i < sp.length; i++) { sp[i].classList.add('hl'); say(q.s[i]); await wait(750); sp[i].classList.remove('hl'); }
+          say(q.w); busy = false;
+        };
+        wireChoice(c, q.e);
+      } }) },
+  ayat: { name: 'Susun Ayat', em: '📝', sub: 'Susun perkataan', pick: () => pick3(SENT),
+    say: q => q.join(' '), build: q => ({
+      html: `<div class="pic" aria-label="Susun ayat">📝<button class="say" id="say" aria-label="Dengar">🔊</button></div>` + slotsHtml(q.length, true) +
+        `<p class="prompt">Susun perkataan menjadi ayat</p>` + btns(shuffle(q), 'sm'),
+      wire: c => wireSeq(c, q, true) }) },
+  cerita: { name: 'Cerita Pendek', em: '📖', sub: 'Baca dan jawab', pick: () => pick3(STORIES),
+    say: q => q.t + ' ' + q.q, build: q => ({
+      html: `<div class="paper">${q.t}</div><p class="prompt">${q.q}</p>` + btns(shuffle([q.a, ...q.o]), 'sm'),
+      wire: c => wireChoice(c, q.a, v => v) }) },
+  salah: { name: 'Cari Perkataan Salah', em: '🕵️', sub: 'Ketuk yang tidak sesuai', pick: () => pick3(ODD),
+    say: q => q.w.join(' '), build: q => ({
+      html: `<div class="pic" aria-label="Cari yang salah">🤔<button class="say" id="say" aria-label="Dengar">🔊</button></div>
+        <p class="prompt">Ketuk perkataan yang tidak sesuai</p>` + btns(q.w, 'sm'),
+      wire: c => wireChoice(c, q.bad, v => v) }) }
+};
+const LEVELS = [
+  { n: 'Tahap 1', t: 'Belum boleh membaca', ids: ['huruf','pertama','tepuk','padan'] },
+  { n: 'Tahap 2', t: 'Baru boleh membaca', ids: ['gabung','hilang','bunyikan'] },
+  { n: 'Tahap 3', t: 'Mahir membaca', ids: ['ayat','cerita','salah'] }
+];
+
+
+const app = document.getElementById('app');
+const banner = document.getElementById('banner');
+let totalStars = 0, muted = false, run = null;
+
+function say(text) {
+  if (muted || !('speechSynthesis' in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ms-MY'; u.rate = 0.8; u.pitch = 1.15;
+    const v = speechSynthesis.getVoices().find(v => /^(ms|id)/i.test(v.lang));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+async function flash(text, hint) {
+  banner.textContent = text; banner.className = 'banner show' + (hint ? ' hint' : '');
+  await wait(hint ? 900 : 1300);
+  banner.className = 'banner';
+}
+function topBar(title, showBar) {
+  return `<div class="top">
+    <button class="icon-btn" id="home" aria-label="Kembali ke menu">🏠</button>
+    <h1>${title}</h1>
+    ${showBar ? `<div class="bar" aria-label="Bintang">${[0,1,2].map(i => `<span class="${run.lit > i ? 'on' : ''}">⭐</span>`).join('')}</div>` : ''}
+    <button class="icon-btn" id="mute" aria-label="Suara">${muted ? '🔇' : '🔊'}</button>
+  </div>`;
+}
+function wireTop() {
+  document.getElementById('home').onclick = showHome;
+  document.getElementById('mute').onclick = e => { muted = !muted; e.currentTarget.textContent = muted ? '🔇' : '🔊'; if (muted) try { speechSynthesis.cancel(); } catch (x) {} };
+}
+
+function showHome() {
+  run = null;
+  app.innerHTML = `${topBar('Game Kata', false)}
+  <div class="screen home">
+    <div class="home-row"><div class="mascot" aria-hidden="true">🦉</div><h2 class="home-title">Jom main!</h2><div class="total" aria-label="Jumlah bintang">⭐ ${totalStars}</div></div>
+    ${LEVELS.map((l, i) => `<section class="lvl"><h2>${l.n}<small>${l.t}</small></h2><div class="cards">${l.ids.map(id => `<button class="card" data-g="${id}"><span class="em">${GAMES[id].em}</span><span>${GAMES[id].name}<small>${GAMES[id].sub}</small></span></button>`).join('')}</div></section>`).join('')}
+  </div>`;
+  wireTop();
+  app.querySelectorAll('[data-g]').forEach(b => b.onclick = () => start(b.dataset.g));
+}
+function start(id) {
+  run = { id, game: GAMES[id], qs: GAMES[id].pick(), i: 0, firstTries: [], lit: 0 };
+  question();
+}
+function question() {
+  const q = run.qs[run.i], G = run.game;
+  let wrong = false;
+  const c = {
+    async done() {
+      run.firstTries.push(!wrong); run.lit++;
+      app.querySelectorAll('.bar span').forEach((s, k) => s.classList.toggle('on', k < run.lit));
+      await flash('Tahniah!');
+      run.i++;
+      run.i < run.qs.length ? question() : finish();
+    },
+    miss(el) { wrong = true; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); say('Cuba lagi'); flash('Cuba lagi 🙂', true); }
+  };
+  const { html, wire } = G.build(q);
+  app.innerHTML = `${topBar(G.name, true)}<div class="screen">${html}</div>`;
+  wireTop();
+  const sb = document.getElementById('say'); if (sb) sb.onclick = () => say(G.say(q));
+  wire(c);
+  setTimeout(() => say(G.say(q)), 250);
+}
+function finish() {
+  const firsts = run.firstTries.filter(Boolean).length;
+  const stars = firsts === 3 ? 3 : firsts >= 1 ? 2 : 1;
+  totalStars += stars;
+  app.innerHTML = `${topBar('Tahniah!', false)}
+  <div class="screen">
+    <div class="mascot" aria-hidden="true">🦉</div>
+    <h2 class="home-title">Hebat!</h2>
+    <div class="stars-big" aria-label="${stars} bintang">${[0,1,2].map(i => `<span class="${i < stars ? '' : 'off'}" style="animation-delay:${i * .25}s">⭐</span>`).join('')}</div>
+    <div class="total">Semua bintang: ⭐ ${totalStars}</div>
+    <div class="menu"><button class="big" id="again">🔁 Main lagi</button><button class="big alt" id="menu">🏠 Menu</button></div>
+  </div>`;
+  wireTop();
+  say('Hebat! Tahniah!');
+  const id = run.id;
+  document.getElementById('again').onclick = () => start(id);
+  document.getElementById('menu').onclick = showHome;
+}
+showHome();
+</script>
